@@ -207,7 +207,6 @@ bool OmapiTransport::sendData(const vector<uint8_t>& inData, vector<uint8_t>& ou
             LOG(DEBUG) << "Sending apdu data to secure element: " << ESE_READER_PREFIX;
             if (!internalProtectedTransmitApdu(eSEReader, apdu, output))
             {
-                closeConnection();
                 if(sendCounter < MAX_SEND_COUNT) {
                     sendCounter++;
                     continue;
@@ -217,7 +216,6 @@ bool OmapiTransport::sendData(const vector<uint8_t>& inData, vector<uint8_t>& ou
                 return true;
         } else {
             LOG(ERROR) << "secure element reader " << ESE_READER_PREFIX << " not found";
-            closeConnection();
             if(sendCounter < MAX_SEND_COUNT) {
                 sendCounter++;
                 continue;
