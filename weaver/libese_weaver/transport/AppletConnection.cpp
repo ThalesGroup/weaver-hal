@@ -118,7 +118,18 @@ bool AppletConnection::connectToSEService() {
         LOG(ERROR) << "failed to get eSE HAL service after retries";
         return false;
     }
-    
+
+    mDeathRecipient = ::ndk::ScopedAIBinder_DeathRecipient(
+        AIBinder_DeathRecipient_new([](void* cookie) {
+            auto* self = static_cast<AppletConnection*>(cookie);
+            LOG(ERROR) << "SE HAL service binder died, clearing SE client";
+            std::lock_guard<std::mutex> lock(self->channel_mutex_);
+            self->mSEClient = nullptr;
+            self->mOpenChannel = -1;
+        })
+    );
+    AIBinder_linkToDeath(mSEClient->asBinder().get(), mDeathRecipient.get(), this);
+
     secure_element_callback_ = SharedRefBase::make<MySecureElementCallback>();
     if(secure_element_callback_ == nullptr) return false;
 

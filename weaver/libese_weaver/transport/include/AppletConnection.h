@@ -41,6 +41,7 @@
 #include <hidl/Status.h>
 #include <vector>
 #include <android/binder_manager.h>
+#include <android/binder_interface_utils.h>
 #include <aidl/android/hardware/secure_element/ISecureElement.h>
 using aidl::android::hardware::secure_element::ISecureElement;
 
@@ -89,6 +90,7 @@ public:
 
   std::mutex channel_mutex_;  // exclusive access to isChannelopen()/close()
   std::shared_ptr<ISecureElement> mSEClient;
+  ::ndk::ScopedAIBinder_DeathRecipient mDeathRecipient;
   std::vector<uint8_t> kAppletAID;
   int8_t mOpenChannel = -1;
 };
