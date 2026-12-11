@@ -62,6 +62,7 @@
 #include <aidl/android/se/omapi/ISecureElementSession.h>
 //#include <aidl/android/se/omapi/SecureElementErrorCode.h>
 #include <android/binder_manager.h>
+#include <android/binder_interface_utils.h>
 
 #include <map>
 
@@ -125,5 +126,6 @@ private:
             std::vector<uint8_t> apdu, std::vector<uint8_t>& transmitResponse);
     void prepareErrorRepsponse(std::vector<uint8_t>& resp);
     std::mutex connectionMutex;
+    ::ndk::ScopedAIBinder_DeathRecipient mDeathRecipient;
 };
 }  // namespace keymint::javacard

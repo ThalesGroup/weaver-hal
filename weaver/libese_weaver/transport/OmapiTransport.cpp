@@ -165,6 +165,14 @@ bool OmapiTransport::initialize() {
             return false;
         }
         initCounter = 0;
+        mDeathRecipient = ::ndk::ScopedAIBinder_DeathRecipient(
+            AIBinder_DeathRecipient_new([](void* cookie) {
+                auto* self = static_cast<OmapiTransport*>(cookie);
+                LOG(ERROR) << "OMAPI service binder died, clearing SE instance";
+                self->closeConnection();
+            })
+        );
+        AIBinder_linkToDeath(omapiSeService->asBinder().get(), mDeathRecipient.get(), this);
     } while (initCounter > 0 && initCounter < MAX_INIT_COUNT+1);
     return true;
 }
@@ -229,6 +237,9 @@ bool OmapiTransport::sendData(const vector<uint8_t>& inData, vector<uint8_t>& ou
 bool OmapiTransport::closeConnection() {
     std::future<bool> result = std::async(std::launch::async, [this]() {
         std::lock_guard<std::mutex> lock(connectionMutex);
+        if (mDeathRecipient.get() != nullptr && omapiSeService != nullptr) {
+            AIBinder_unlinkToDeath(omapiSeService->asBinder().get(), mDeathRecipient.get(), this);
+        }
         LOG(DEBUG) << "Closing all connections";
         if (channel != nullptr) channel->close();
         if (session != nullptr) session->close();
